@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json.schemastore.org/chrome-manifest.json",
+  "manifest_version": 3,
+  "version": "1.0.0",
+  "name": "siteseeker",
+  "description": "多站点并行搜索与数据采集工具",
+  "author": "pingfury",
+  "icons": {
+    "16": "icon.svg",
+    "48": "icon.svg",
+    "128": "icon.svg"
+  },
+  "permissions": [
+    "contextMenus",
+    "sidePanel",
+    "storage",
+    "tabs",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "chromium:service_worker": "background.js",
+    "firefox:scripts": ["background.js"]
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "css": ["css/main.css"]
+    }
+  ],
+  "chromium:action": {
+    "default_icon": {
+      "48": "icon.svg"
+    },
+    "default_title": "打开 SiteSeeker 侧边栏"
+  },
+  "chromium:side_panel": {
+    "default_path": "sidebar/index.html",
+    "default_title": "SiteSeeker"
+  },
+  "options_page": "options/index.html"
+}
