@@ -14,6 +14,7 @@
 
 // import { GoogleModule } from './google.js';
 import { BingModule } from './bing.js';
+import { ZxxkModule } from './zxxk.js';
 // import { GitHubModule } from './github.js';
 
 class SiteRegistry {
@@ -82,6 +83,7 @@ export const siteRegistry = new SiteRegistry();
 // ============ 注册所有内置站点 ============
 // siteRegistry.register(new GoogleModule());
 siteRegistry.register(new BingModule());
+siteRegistry.register(new ZxxkModule());
 // siteRegistry.register(new GitHubModule());
 
 // 未来添加新站点只需在这里增加一行：

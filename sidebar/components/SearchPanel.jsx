@@ -73,11 +73,11 @@ export function SearchPanel({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-1">
+        <div className="flex flex-col gap-1">
           {enabledSites.map(site => (
             <label
               key={site.id}
-              className={`flex items-center gap-1.5 px-2 py-1 rounded cursor-pointer text-xs transition-colors ${
+              className={`flex items-center gap-2 px-2 py-1.5 rounded cursor-pointer text-sm transition-colors ${
                 selectedSites.includes(site.id)
                   ? 'bg-primary/10 text-primary'
                   : 'bg-base-200/50 text-base-content/60 hover:bg-base-200'
@@ -87,10 +87,10 @@ export function SearchPanel({
                 type="checkbox"
                 checked={selectedSites.includes(site.id)}
                 onChange={() => onToggleSite(site.id)}
-                className="checkbox checkbox-primary checkbox-xs"
+                className="checkbox checkbox-primary checkbox-sm"
                 disabled={isSearching}
               />
-              <span>{site.icon}</span>
+              <span className="text-base">{site.icon}</span>
               <span className="truncate">{site.name}</span>
             </label>
           ))}

@@ -38,6 +38,20 @@ export class BaseSiteModule {
   }
 
   /**
+   * 构建分页 URL（可选覆写）
+   * @param {string} keyword - 搜索关键词
+   * @param {number} page - 页码（从1开始）
+   * @returns {string|null} 分页URL，不支持则返回 null
+   */
+  buildPageUrl(keyword, page) {
+    if (page <= 1) return this.buildSearchUrl(keyword);
+    // 默认尝试常见的分页参数拼接
+    const base = this.buildSearchUrl(keyword);
+    const sep = base.includes('?') ? '&' : '?';
+    return `${base}${sep}page=${page}`;
+  }
+
+  /**
    * 默认提取脚本 - 提取页面基本数据
    * ⚠️ 此函数会被序列化到页面上下文中执行，不能引用外部变量！
    * 只能使用：keyword(参数)、document、window、Array、Date 等全局对象

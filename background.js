@@ -134,14 +134,63 @@ class TaskManager {
   }
 
   /**
-   * 搜索单个站点
-   * @param {BaseSiteModule} siteModule 
-   * @param {string} keyword 
+   * 搜索单个站点（支持分页自动抓取）
+   * @param {BaseSiteModule} siteModule
+   * @param {string} keyword
    */
   async searchSingleSite(siteModule, keyword) {
-    const url = siteModule.buildSearchUrl(keyword);
+    const MAX_PAGES = 10; // 最多抓取页数限制
 
-    // 1. 在后台创建新标签页
+    // 抓取第一页
+    const firstPage = await this.searchSinglePage(siteModule, keyword, siteModule.buildSearchUrl(keyword));
+    const rawData = firstPage;
+
+    if (!siteModule.validateResult(rawData)) {
+      throw new Error('未能获取有效数据，页面结构可能已变化');
+    }
+
+    const allResults = [...(rawData.results || [])];
+    let pagination = rawData.pagination;
+
+    // 如果存在分页且有多页，继续抓取后续页
+    if (pagination && pagination.totalPages > 1) {
+      const startPage = Math.max(2, pagination.currentPage + 1);
+      const endPage = Math.min(pagination.totalPages, startPage + MAX_PAGES - 2);
+
+      for (let pageNum = startPage; pageNum <= endPage; pageNum++) {
+        if (this.abortController?.signal.aborted) break;
+
+        const pageUrl = siteModule.buildPageUrl(keyword, pageNum);
+        if (!pageUrl) continue;
+
+        try {
+          await this.delay(1500); // 页间延迟，避免反爬
+          const pageData = await this.searchSinglePage(siteModule, keyword, pageUrl);
+          if (siteModule.validateResult(pageData) && Array.isArray(pageData.results)) {
+            allResults.push(...pageData.results);
+          }
+        } catch (err) {
+          console.warn(`[SiteSeeker] ${siteModule.name} 第${pageNum}页抓取失败:`, err.message);
+          // 单页失败不影响整体结果
+        }
+      }
+    }
+
+    return siteModule.formatResult({
+      ...rawData,
+      resultCount: allResults.length,
+      results: allResults,
+      pagination: pagination || null
+    });
+  }
+
+  /**
+   * 抓取单页结果（内部辅助方法）
+   * @param {BaseSiteModule} siteModule
+   * @param {string} keyword
+   * @param {string} url
+   */
+  async searchSinglePage(siteModule, keyword, url) {
     const tab = await chrome.tabs.create({
       url,
       active: false
@@ -149,39 +198,25 @@ class TaskManager {
 
     this.currentTabId = tab.id;
 
-    // 2. 等待页面加载完成
     try {
       await this.waitForTabLoad(tab.id);
-    } catch (loadError) {
-      this.safeRemoveTab(tab.id);
-      throw new Error(`页面加载失败: ${loadError.message}`);
-    }
 
-    // 3. 执行数据提取脚本
-    let injectionResult;
-    try {
-      [injectionResult] = await chrome.scripting.executeScript({
+      const [injectionResult] = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
         func: siteModule.extractor,
         args: [keyword],
         world: 'ISOLATED'
       });
-    } catch (execError) {
+
+      return injectionResult?.result;
+    } catch (error) {
+      throw new Error(
+        error.message?.includes('加载') ? `页面加载失败: ${error.message}` : `脚本执行失败: ${error.message}`
+      );
+    } finally {
       this.safeRemoveTab(tab.id);
-      throw new Error(`脚本执行失败: ${execError.message}`);
+      this.currentTabId = null;
     }
-
-    // 4. 关闭标签页
-    this.safeRemoveTab(tab.id);
-    this.currentTabId = null;
-
-    // 5. 验证并格式化结果
-    const rawData = injectionResult?.result;
-    if (!siteModule.validateResult(rawData)) {
-      throw new Error('未能获取有效数据，页面结构可能已变化');
-    }
-
-    return siteModule.formatResult(rawData);
   }
 
   /**
