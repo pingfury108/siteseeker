@@ -12,9 +12,9 @@
  * 3. 在本文件中 import 并注册
  */
 
-import { GoogleModule } from './google.js';
+// import { GoogleModule } from './google.js';
 import { BingModule } from './bing.js';
-import { GitHubModule } from './github.js';
+// import { GitHubModule } from './github.js';
 
 class SiteRegistry {
   constructor() {
@@ -80,9 +80,9 @@ class SiteRegistry {
 export const siteRegistry = new SiteRegistry();
 
 // ============ 注册所有内置站点 ============
-siteRegistry.register(new GoogleModule());
+// siteRegistry.register(new GoogleModule());
 siteRegistry.register(new BingModule());
-siteRegistry.register(new GitHubModule());
+// siteRegistry.register(new GitHubModule());
 
 // 未来添加新站点只需在这里增加一行：
 // siteRegistry.register(new XxxModule());

@@ -234,7 +234,6 @@ function App() {
           <SiteConfigPanel
             sites={sites}
             onSitesChange={setSites}
-            onRefresh={loadSites}
           />
         )}
       </div>
